@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spin & Earn Pro</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-pink: #ff0080;
+            --accent-orange: #ff5500;
+            --accent-purple: #7928ca;
+            --accent-green: #00e699;
+            --text-main: #ffffff;
+            --text-sub: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            position: relative;
+        }
+
+        /* Top Header Navigation */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .brand-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--accent-pink);
+            letter-spacing: 1px;
+        }
+
+        .menu-dots-btn {
+            background: #334155;
+            border: none;
+            color: #fff;
+            font-size: 22px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Page 1: Profile Section Box */
+        .profile-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .profile-main {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .dp-container {
+            position: relative;
+            width: 65px;
+            height: 65px;
+        }
+
+        .dp-img {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-pink);
+            object-fit: cover;
+            background: #334155;
+        }
+
+        .dp-options-btn {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            background: var(--accent-pink);
+            color: #fff;
+            border: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-info-text h4 {
+            font-size: 15px;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+
+        .user-info-text p {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .profile-stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: #1e293b;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-item span {
+            font-size: 10px;
+            color: var(--text-sub);
+            text-transform: uppercase;
+        }
+
+        .stat-item b {
+            font-size: 15px;
+            color: var(--accent-green);
+        }
+
+        /* Wheel Area */
+        .wheel-box {
+            position: relative;
+            width: 270px;
+            height: 270px;
+            margin: 0 auto 20px auto;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 24px solid #ef4444;
+            z-index: 10;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(255, 0, 128, 0.3);
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.1s;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        .btn-spin { background: linear-gradient(90deg, var(--accent-orange), var(--accent-pink)); }
+        .btn-ad { background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); }
+        
+        .spin-counter-badge {
+            background: #0f172a;
+            border: 1px dashed var(--accent-pink);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            max-width: 340px;
+            width: 90%;
+            text-align: center;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: #fff;
+            margin: 6px 0;
+            outline: none;
+        }
+
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .avatar-grid img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            background: #0f172a;
+        }
+
+        .avatar-grid img:hover { border-color: var(--accent-pink); }
+
+        .auth-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .auth-tabs button {
+            flex: 1;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .auth-tabs button.active {
+            background: var(--accent-pink);
+            border-color: var(--accent-pink);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Top Header Navigation -->
+    <div class="top-header">
+        <span class="brand-title">SPIN & EARN PRO</span>
+        <button class="menu-dots-btn" onclick="openMenuModal()">⋮</button>
+    </div>
+
+    <!-- Page 1: Profile Section -->
+    <div class="profile-card">
+        <div class="profile-main">
+            <div class="dp-container">
+                <img id="userDpImg" class="dp-img" src="https://api.dicebear.com/7.x/bottts/svg?seed=Zeeshan1" alt="DP">
+                <button class="dp-options-btn" onclick="openDpModal()" title="Change DP">✏️</button>
+            </div>
+            <div class="user-info-text">
+                <h4 id="userNameTxt">Guest User</h4>
+                <p id="userPhoneTxt">Mob: ----------</p>
+            </div>
+        </div>
+
+        <div class="profile-stats-grid">
+            <div class="stat-item">
+                <span>Total Earning:</span>
+                <b>₹<span id="totalEarningTxt">0</span></b>
+            </div>
+            <div class="stat-item">
+                <span>Total Spin:</span>
+                <b style="color:var(--accent-pink);"><span id="spinStatTxt">-0/20</span></b>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 3: Wheel Spinner -->
+    <div class="wheel-box">
+        <div class="pointer"></div>
+        <canvas id="wheelCanvas" width="300" height="300"></canvas>
+    </div>
+
+    <!-- Page 3 & 4: Actions & Counters -->
+    <div class="controls">
+        <button class="btn btn-spin" id="spinBtn" onclick="handleSpin()">SPIN</button>
+
+        <!-- Spin Counter Display (Used / Total) -->
+        <div class="spin-counter-badge">
+            Spin Status: <span id="usedSpinVal" style="color:#ff0055;">0</span> / <span id="totalSpinVal" style="color:var(--accent-green);">20</span> Free Spins
+        </div>
+
+        <!-- Page 4: Watch Ad Option -->
+        <button class="btn btn-ad" onclick="watchAd()">WATCH ADD (+2 SPINS)</button>
+    </div>
+</div>
+
+<!-- Modal 1: Profile DP Selector (Gallery Upload + 10 AI Avatars) -->
+<div class="modal" id="dpModal">
+    <div class="modal-content">
+        <h3>Change Profile Photo</h3>
+        <p style="font-size:12px; color:var(--text-sub); margin-top:4px;">Option 1: Upload from Gallery/Camera</p>
+        
+        <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleGalleryUpload(event)">
+        <button class="btn btn-spin" style="margin: 10px 0; padding:10px;" onclick="document.getElementById('galleryInput').click()">📁 Choose From Gallery</button>
+
+        <p style="font-size:12px; color:var(--text-sub); margin-top:10px;">Option 2: Select AI Avatar (10 Choices)</p>
+        <div class="avatar-grid">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Zeeshan1" onclick="selectAvatar(this.src)">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Zeeshan2" onclick="selectAvatar(this.src)">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Zeeshan3" onclick="selectAvatar(this.src)">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Zeeshan4" onclick="selectAvatar(this.src)">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Zeeshan5" onclick="selectAvatar(this.src)">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Zeeshan6" onclick="selectAvatar(this.src)">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Zeeshan7" onclick="selectAvatar(this.src)">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Zeeshan8" onclick="selectAvatar(this.src)">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Zeeshan9" onclick="selectAvatar(this.src)">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Zeeshan10" onclick="selectAvatar(this.src)">
+        </div>
+
+        <button class="btn" style="background:transparent; color:var(--text-sub);" onclick="closeModal('dpModal')">Close</button>
+    </div>
+</div>
+
+<!-- Modal 2: 3-Dot Menu (Signup & Login) -->
+<div class="modal" id="menuModal">
+    <div class="modal-content">
+        <h3>ACCOUNT MENU</h3>
+        <p style="font-size:12px; color:var(--text-sub); margin-bottom:12px;">Login or Sign up to save earnings</p>
+
+        <div class="auth-tabs" id="authTabs">
+            <button id="tabSignupBtn" class="active" onclick="switchTab('signup')">Sign Up</button>
+            <button id="tabLoginBtn" onclick="switchTab('login')">Login</button>
+        </div>
+
+        <!-- Signup Form -->
+        <div id="signupBox">
+            <input type="text" id="signupName" placeholder="User Name (e.g. Mohd Zeeshan 567)">
+            <input type="tel" id="signupPhone" placeholder="Mobile No (10 digits)">
+            <input type="password" id="signupPass" placeholder="Password">
+            <button class="btn btn-spin" style="margin-top:8px;" onclick="executeSignup()">SIGNUP</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginBox" style="display:none;">
+            <input type="tel" id="loginPhone" placeholder="Mobile No">
+            <input type="password" id="loginPass" placeholder="Password">
+            <button class="btn btn-ad" style="margin-top:8px;" onclick="executeLogin()">LOGIN</button>
+        </div>
+
+        <!-- Logged In View -->
+        <div id="loggedInBox" style="display:none;">
+            <p style="color:var(--accent-green); margin-bottom:10px;">Logged in as: <b id="loggedInPhoneTxt"></b></p>
+            <button class="btn btn-spin" onclick="executeLogout()">LOGOUT</button>
+        </div>
+
+        <button class="btn" style="background:transparent; color:var(--text-sub); margin-top:8px;" onclick="closeModal('menuModal')">Close</button>
+    </div>
+</div>
+
+<!-- Modal 3: Ad Timer -->
+<div class="modal" id="adTimerModal">
+    <div class="modal-content">
+        <h3>Watching Rewarded Video Ad</h3>
+        <h1 id="adCountdown" style="font-size: 40px; color: var(--accent-pink); margin: 15px 0;">5</h1>
+        <p style="font-size: 11px; color: var(--text-sub);">[Adsterra Network Ad Engine]</p>
+    </div>
+</div>
+
+<script>
+    let ADSTERRA_DIRECT_LINK = "https://asiafilm.org/4/e94a5ccb26313a5027830c4d97390ca1";
+
+    // Safe Storage Wrappers
+    function getStore(k, d) { try { return localStorage.getItem(k) || d; } catch(e) { return d; } }
+    function setStore(k, v) { try { localStorage.setItem(k, v); } catch(e) {} }
+
+    let isLoggedIn = getStore('app_logged_in', 'false') === 'true';
+    let currentUserPhone = getStore('app_user_phone', '');
+    let userName = getStore('app_user_name', 'Guest User');
+    let userDp = getStore('app_user_dp', 'https://api.dicebear.com/7.x/bottts/svg?seed=Zeeshan1');
+
+    let totalEarnings = parseInt(getStore('app_earnings', '0'));
+    let totalSpins = parseInt(getStore('app_total_spins', '20'));
+    let usedSpins = parseInt(getStore('app_used_spins', '0'));
+    let isSpinning = false;
+    let currentAngle = 0;
+
+    // Page 3: Exact 8 Wheel Values drawn in picture: 5, 20, 80, 150, 10, 100, 50, 200
+    const segments = [
+        { label: "₹5", val: 5, color: "#ff0055" },
+        { label: "₹20", val: 20, color: "#7928ca" },
+        { label: "₹80", val: 80, color: "#00e699" },
+        { label: "₹150", val: 150, color: "#ff5500" },
+        { label: "₹10", val: 10, color: "#0070f3" },
+        { label: "₹100", val: 100, color: "#ff0080" },
+        { label: "₹50", val: 50, color: "#ffaa00" },
+        { label: "₹200", val: 200, color: "#00d2ff" }
+    ];
+
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function updateUI() {
+        document.getElementById('userNameTxt').innerText = userName;
+        document.getElementById('userPhoneTxt').innerText = isLoggedIn ? "Mob: " + currentUserPhone : "Mob: ----------";
+        document.getElementById('userDpImg').src = userDp;
+        document.getElementById('totalEarningTxt').innerText = totalEarnings;
+        
+        document.getElementById('spinStatTxt').innerText = `-${usedSpins}/${totalSpins}`;
+        document.getElementById('usedSpinVal').innerText = usedSpins;
+        document.getElementById('totalSpinVal').innerText = totalSpins;
+
+        if (isLoggedIn) {
+            document.getElementById('authTabs').style.display = 'none';
+            document.getElementById('signupBox').style.display = 'none';
+            document.getElementById('loginBox').style.display = 'none';
+            document.getElementById('loggedInBox').style.display = 'block';
+            document.getElementById('loggedInPhoneTxt').innerText = currentUserPhone;
+        } else {
+            document.getElementById('authTabs').style.display = 'flex';
+            document.getElementById('loggedInBox').style.display = 'none';
+            switchTab('signup');
+        }
+
+        setStore('app_logged_in', isLoggedIn);
+        setStore('app_user_phone', currentUserPhone);
+        setStore('app_user_name', userName);
+        setStore('app_user_dp', userDp);
+        setStore('app_earnings', totalEarnings);
+        setStore('app_total_spins', totalSpins);
+        setStore('app_used_spins', usedSpins);
+    }
+
+    function openDpModal() { document.getElementById('dpModal').style.display = 'flex'; }
+    function openMenuModal() { document.getElementById('menuModal').style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function selectAvatar(src) {
+        userDp = src;
+        updateUI();
+        closeModal('dpModal');
+    }
+
+    function handleGalleryUpload(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                userDp = evt.target.result;
+                updateUI();
+                closeModal('dpModal');
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function switchTab(type) {
+        if (type === 'signup') {
+            document.getElementById('signupBox').style.display = 'block';
+            document.getElementById('loginBox').style.display = 'none';
+            document.getElementById('tabSignupBtn').classList.add('active');
+            document.getElementById('tabLoginBtn').classList.remove('active');
+        } else {
+            document.getElementById('signupBox').style.display = 'none';
+            document.getElementById('loginBox').style.display = 'block';
+            document.getElementById('tabLoginBtn').classList.add('active');
+            document.getElementById('tabSignupBtn').classList.remove('active');
+        }
+    }
+
+    // Page 2: Strict Signup Check (Mobile No Check)
+    function executeSignup() {
+        let name = document.getElementById('signupName').value.trim();
+        let phone = document.getElementById('signupPhone').value.trim();
+        let pass = document.getElementById('signupPass').value.trim();
+
+        if (!name || phone.length < 10 || !pass) {
+            alert("Please fill all details (Name, 10-digit Mobile No, Password)!");
+            return;
+        }
+
+        let db = JSON.parse(getStore('users_db', '{}'));
+
+        if (db[phone]) {
+            alert("Error: Mobile number already registered! Please click on LOGIN tab.");
+            switchTab('login');
+            return;
+        }
+
+        db[phone] = { name: name, pass: pass };
+        setStore('users_db', JSON.stringify(db));
+
+        isLoggedIn = true;
+        currentUserPhone = phone;
+        userName = name;
+
+        updateUI();
+        closeModal('menuModal');
+        alert("Account Registered & Logged In Successfully!");
+    }
+
+    function executeLogin() {
+        let phone = document.getElementById('loginPhone').value.trim();
+        let pass = document.getElementById('loginPass').value.trim();
+
+        let db = JSON.parse(getStore('users_db', '{}'));
+
+        if (db[phone] && db[phone].pass === pass) {
+            isLoggedIn = true;
+            currentUserPhone = phone;
+            userName = db[phone].name;
+            updateUI();
+            closeModal('menuModal');
+            alert("Logged In Successfully!");
+        } else {
+            alert("Invalid Mobile No or Password! Please Sign Up first.");
+        }
+    }
+
+    function executeLogout() {
+        isLoggedIn = false;
+        currentUserPhone = '';
+        userName = 'Guest User';
+        updateUI();
+        closeModal('menuModal');
+        alert("Logged Out Successfully.");
+    }
+    function drawWheel() {
+        const numSegments = segments.length;
+        const arcSize = (2 * Math.PI) / numSegments;
+        const radius = canvas.width / 2;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        segments.forEach((seg, i) => {
+            const angle = currentAngle + i * arcSize;
+            ctx.beginPath();
+            ctx.fillStyle = seg.color;
+            ctx.moveTo(radius, radius);
+            ctx.arc(radius, radius, radius, angle, angle + arcSize);
+            ctx.lineTo(radius, radius);
+            ctx.fill();
+
+            ctx.save();
+            ctx.translate(radius, radius);
+            ctx.rotate(angle + arcSize / 2);
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 15px sans-serif";
+            ctx.fillText(seg.label, radius - 20, 5);
+            ctx.restore();
+        });
+    }
+
+    function handleSpin() {
+        if (isSpinning) return;
+        if (usedSpins >= totalSpins) {
+            alert("No spins remaining! Watch an ad (+2 Spins) to get more spins.");
+            return;
+        }
+
+        usedSpins++;
+        isSpinning = true;
+        updateUI();
+
+        const targetIndex = Math.floor(Math.random() * segments.length);
+        const numSegments = segments.length;
+        const arcSize = (2 * Math.PI) / numSegments;
+
+        let targetAngleOnCircle = 1.5 * Math.PI - (targetIndex * arcSize + arcSize / 2);
+        targetAngleOnCircle = (targetAngleOnCircle % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+
+        const fullRotations = (4 + Math.floor(Math.random() * 2)) * 2 * Math.PI;
+
+        let currentNorm = currentAngle % (2 * Math.PI);
+        if (currentNorm < 0) currentNorm += 2 * Math.PI;
+
+        let angleDelta = targetAngleOnCircle - currentNorm;
+        if (angleDelta <= 0) angleDelta += 2 * Math.PI;
+
+        const totalSpinAngle = fullRotations + angleDelta;
+        const startAngle = currentAngle;
+        const startTime = performance.now();
+        const duration = 4000;
+
+        function animate(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const easeOut = 1 - Math.pow(1 - progress, 3);
+            
+            currentAngle = startAngle + totalSpinAngle * easeOut;
+            drawWheel();
+
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                isSpinning = false;
+                givePrize(targetIndex);
+            }
+        }
+
+        requestAnimationFrame(animate);
+    }
+
+    function givePrize(index) {
+        let won = segments[index];
+        totalEarnings += won.val;
+        updateUI();
+        alert(`Congratulations! You won ₹${won.val}!`);
+    }
+
+    function watchAd() {
+        if (ADSTERRA_DIRECT_LINK) {
+            window.open(ADSTERRA_DIRECT_LINK, '_blank');
+        }
+        
+        document.getElementById('adTimerModal').style.display = 'flex';
+        let count = 5;
+        document.getElementById('adCountdown').innerText = count;
+
+        let timer = setInterval(() => {
+            count--;
+            document.getElementById('adCountdown').innerText = count;
+            if (count <= 0) {
+                clearInterval(timer);
+                document.getElementById('adTimerModal').style.display = 'none';
+                totalSpins += 2;
+                updateUI();
+                alert("Ad Completed! +2 Free Spins added to your account.");
+            }
+        }, 1000);
+    }
+
+    drawWheel();
+    updateUI();
+</script>
+
+</body>
+</html>
+
